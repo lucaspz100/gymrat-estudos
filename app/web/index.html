@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GymRat dos Estudos</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="landing">
+    <h1>GymRat dos Estudos</h1>
+    <p class="lede">
+      Você loga sessão de estudo como quem loga treino. A ofensiva conta os dias
+      seguidos em que você bateu o mínimo — e a liga inteira vê o placar.
+    </p>
+
+    <section class="card">
+      <header><h2>Entrar numa liga</h2></header>
+      <form id="join-form">
+        <div class="field">
+          <label for="join-code">Código da liga</label>
+          <input id="join-code" class="code-input" maxlength="6" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" placeholder="ABC123" required>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="join-name">Seu apelido</label>
+          <input id="join-name" maxlength="24" autocomplete="nickname"
+                 placeholder="como o pessoal te chama" required>
+        </div>
+        <p class="msg" id="join-msg" role="status"></p>
+        <button type="submit" style="width:100%">Entrar</button>
+      </form>
+    </section>
+
+    <p class="sep">ou</p>
+
+    <section class="card">
+      <header><h2>Criar uma liga</h2></header>
+      <form id="create-form">
+        <div class="field">
+          <label for="new-name">Nome da liga</label>
+          <input id="new-name" maxlength="40" placeholder="Ex.: Cursinho 2026" required>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="new-min">Mínimo diário para contar ofensiva (min)</label>
+          <input id="new-min" type="number" min="1" max="600" step="5" value="25" required>
+        </div>
+        <p class="msg" id="create-msg" role="status"></p>
+        <button type="submit" class="ghost" style="width:100%">Criar liga</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function say(el, text, kind) {
+      el.textContent = text;
+      el.className = "msg" + (kind ? " " + kind : "");
+    }
+
+    async function post(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "algo deu errado");
+      return data;
+    }
+
+    // Código pré-preenchido quando a pessoa chega por link compartilhado.
+    const fromUrl = new URLSearchParams(location.search).get("code");
+    if (fromUrl) $("join-code").value = fromUrl.toUpperCase().slice(0, 6);
+
+    $("join-code").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    });
+
+    $("join-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = $("join-code").value.trim();
+      const name = $("join-name").value.trim();
+      say($("join-msg"), "");
+      try {
+        await post(`/api/leagues/${encodeURIComponent(code)}/join`, { name });
+        location.href = `/l/${code}`;
+      } catch (err) {
+        say($("join-msg"), err.message, "err");
+      }
+    });
+
+    $("create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      say($("create-msg"), "");
+      try {
+        const data = await post("/api/leagues", {
+          name: $("new-name").value.trim(),
+          daily_min_min: Number($("new-min").value),
+        });
+        const code = data.league.code;
+        $("join-code").value = code;
+        say($("create-msg"), `Liga criada. Código: ${code} — agora entre com seu apelido.`, "ok");
+        $("join-name").focus();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        say($("create-msg"), err.message, "err");
+      }
+    });
+  </script>
+</body>
+</html>
