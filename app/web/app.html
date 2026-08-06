@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GymRat dos Estudos</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div>
+          <h1 id="league-name">…</h1>
+          <div class="sub">
+            <span id="me-name">…</span> ·
+            mínimo diário <strong id="daily-min">–</strong> min
+          </div>
+        </div>
+      </div>
+      <div class="brand">
+        <button class="code-chip" id="code-chip" title="Copiar convite da liga">······</button>
+        <button class="link" id="logout">sair</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="chip" role="tab" data-tab="hoje" aria-pressed="true">Hoje</button>
+      <button class="chip" role="tab" data-tab="progresso" aria-pressed="false">Meu progresso</button>
+      <button class="chip" role="tab" data-tab="liga" aria-pressed="false">Liga</button>
+    </nav>
+
+    <!-- ------------------------------------------------------------ HOJE -->
+    <section id="tab-hoje">
+      <div class="tiles">
+        <div class="tile">
+          <div class="label">Ofensiva</div>
+          <div class="value" id="t-streak">–</div>
+          <div class="foot" id="t-streak-foot">dias seguidos</div>
+        </div>
+        <div class="tile">
+          <div class="label">Hoje</div>
+          <div class="value" id="t-today">–</div>
+          <div class="foot" id="t-today-foot">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="label">Semana</div>
+          <div class="value" id="t-week">–</div>
+          <div class="foot" id="t-week-foot">&nbsp;</div>
+          <div class="goalbar"><span id="t-week-bar" style="width:0%"></span></div>
+        </div>
+        <div class="tile">
+          <div class="label">Posição na liga</div>
+          <div class="value" id="t-pos">–</div>
+          <div class="foot" id="t-pos-foot">&nbsp;</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <header>
+          <h2>Registrar sessão</h2>
+          <span class="hint">o cronômetro preenche a duração sozinho</span>
+        </header>
+
+        <div class="timer">
+          <div class="clock" id="clock">00:00</div>
+          <button id="timer-toggle">Iniciar</button>
+          <button class="ghost" id="timer-reset">Zerar</button>
+          <span class="hint" id="timer-hint">o relógio continua se você fechar a aba</span>
+        </div>
+
+        <form id="log-form">
+          <div class="form-row">
+            <div class="field" style="flex:2 1 180px">
+              <label for="f-subject">Matéria</label>
+              <select id="f-subject" required></select>
+            </div>
+            <div class="field">
+              <label for="f-minutes">Minutos</label>
+              <input id="f-minutes" type="number" min="1" max="1440" required>
+            </div>
+            <div class="field">
+              <label for="f-day">Dia</label>
+              <input id="f-day" type="date" required>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:12px">
+            <div class="field" style="flex:2 1 220px">
+              <label for="f-notes">Observação (opcional)</label>
+              <input id="f-notes" maxlength="280" placeholder="ex.: derivadas, lista 3">
+            </div>
+            <div class="field">
+              <label id="focus-label">Foco</label>
+              <div class="chiprow" role="group" aria-labelledby="focus-label" id="focus-row">
+                <button type="button" class="chip" data-focus="1" aria-pressed="false">1</button>
+                <button type="button" class="chip" data-focus="2" aria-pressed="false">2</button>
+                <button type="button" class="chip" data-focus="3" aria-pressed="false">3</button>
+                <button type="button" class="chip" data-focus="4" aria-pressed="false">4</button>
+                <button type="button" class="chip" data-focus="5" aria-pressed="false">5</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="msg" id="log-msg" role="status"></p>
+          <button type="submit">Registrar</button>
+          <button type="button" class="ghost" id="new-subject">+ nova matéria</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <header>
+          <h2>Suas sessões</h2>
+          <span class="hint">últimos registros</span>
+        </header>
+        <ul class="feed" id="my-sessions"></ul>
+      </section>
+    </section>
+
+    <!-- ------------------------------------------------------- PROGRESSO -->
+    <section id="tab-progresso" class="hidden">
+      <div class="tiles">
+        <div class="tile">
+          <div class="label">Recorde de ofensiva</div>
+          <div class="value" id="r-streak">–</div>
+          <div class="foot">dias</div>
+        </div>
+        <div class="tile">
+          <div class="label">Melhor dia</div>
+          <div class="value" id="r-day">–</div>
+          <div class="foot" id="r-day-foot">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="label">Melhor semana</div>
+          <div class="value" id="r-week">–</div>
+          <div class="foot" id="r-week-foot">&nbsp;</div>
+        </div>
+        <div class="tile">
+          <div class="label">Total acumulado</div>
+          <div class="value" id="r-total">–</div>
+          <div class="foot" id="r-total-foot">&nbsp;</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <header>
+          <h2>Consistência</h2>
+          <span class="hint">cada quadrado é um dia</span>
+        </header>
+        <div class="scroll-x"><div id="heatmap"></div></div>
+        <div class="heat-legend" aria-hidden="true">
+          <span>menos</span>
+          <i style="background:var(--seq-0)"></i>
+          <i style="background:var(--seq-1)"></i>
+          <i style="background:var(--seq-2)"></i>
+          <i style="background:var(--seq-3)"></i>
+          <i style="background:var(--seq-4)"></i>
+          <i style="background:var(--seq-5)"></i>
+          <span>mais</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <header>
+          <h2>Volume por semana</h2>
+          <span class="hint">últimas 12 semanas · linha tracejada = sua meta</span>
+        </header>
+        <div id="weekly-chart"></div>
+      </section>
+
+      <section class="card">
+        <header>
+          <h2>Onde seu tempo foi</h2>
+          <span class="hint">total por matéria</span>
+        </header>
+        <div id="subject-chart"></div>
+        <div class="scroll-x" style="margin-top:14px">
+          <table id="subject-table">
+            <thead>
+              <tr><th>Matéria</th><th class="num">Sessões</th><th class="num">Tempo</th><th class="num">Share</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <header><h2>Sua meta semanal</h2></header>
+        <form id="goal-form" class="form-row">
+          <div class="field">
+            <label for="f-goal">Minutos por semana</label>
+            <input id="f-goal" type="number" min="1" max="6000" step="30" required>
+          </div>
+          <button type="submit" class="ghost">Salvar</button>
+        </form>
+        <p class="msg" id="goal-msg" role="status"></p>
+      </section>
+    </section>
+
+    <!-- ------------------------------------------------------------ LIGA -->
+    <section id="tab-liga" class="hidden">
+      <section class="card">
+        <header>
+          <h2>Classificação</h2>
+          <span class="hint">ofensiva manda · minutos da semana desempatam</span>
+        </header>
+        <div id="ranking-chart"></div>
+        <div class="scroll-x" style="margin-top:14px">
+          <table id="ranking-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Pessoa</th>
+                <th class="num">Ofensiva</th>
+                <th class="num">Semana</th>
+                <th class="num">Dias</th>
+                <th class="num">Meta</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <header>
+          <h2>Volume da liga</h2>
+          <span class="hint">minutos por semana, por pessoa</span>
+        </header>
+        <div id="league-chart"></div>
+        <div class="legend" id="league-legend"></div>
+      </section>
+
+      <section class="card">
+        <header>
+          <h2>Feed</h2>
+          <span class="hint">todo mundo vê tudo — é o anti-trapaça</span>
+        </header>
+        <ul class="feed" id="feed"></ul>
+      </section>
+
+      <section class="card">
+        <header><h2>Regra da liga</h2></header>
+        <form id="league-form" class="form-row">
+          <div class="field">
+            <label for="f-daily">Mínimo diário para contar ofensiva (min)</label>
+            <input id="f-daily" type="number" min="1" max="600" step="5" required>
+          </div>
+          <button type="submit" class="ghost">Salvar</button>
+        </form>
+        <p class="msg" id="league-msg" role="status"></p>
+      </section>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
